@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html>
+<head>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Weather + AQI App</title>
+
+<style>
+body {
+    font-family: Arial;
+    text-align: center;
+    margin: 0;
+    padding: 50px;
+     background: linear-gradient(to right, #1f4037, #99f2c8);
+    color: white;
+}
+
+.container {
+    max-width: 350px;
+    box-shadow: 0 10px 30px rgba(0,0,0,0.3);
+    margin: auto;
+    background: rgba(0,0,0,0.3);
+    backdrop-filter: blur(10px);
+    padding: 20px;
+    border-radius: 15px;
+   
+}
+.container:hover {
+    transform: scale(1.02);
+    transition: 0.3s;
+}
+
+input {
+    padding: 10px;
+    width: 70%;
+    border-radius: 20px;
+    border: none;
+}
+
+button {
+    background: linear-gradient(to right, #00f2fe, #4facfe);
+    border-radius: 20px;
+    border: none;
+    padding: 10px 15px;
+    color: black;
+    font-weight: bold;
+    cursor: pointer;
+}
+button:hover {
+    transform: scale(1.05);
+    transition: 0.2s;
+}
+.temp-box {
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    font-size: 45px;
+    font-weight: bold;
+    gap: 10px;
+    margin-top: 15px;
+ text-shadow: 0 0 10px rgba(0,0,0,0.5);
+}
+
+#icon {
+    font-size: 40px;
+}
+
+#temp {
+    background: linear-gradient(to right, #00f2fe, #4facfe);
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+}
+
+#aqi {
+  background: none;
+    padding: 0;
+    border-radius: 10px;
+    display: inline-block;
+
+}
+@media (max-width: 600px) {
+
+    body {
+        padding: 20px;
+    }
+
+    .container {
+        width: 90%;
+        padding: 15px;
+    }
+
+    input {
+        width: 100%;
+        margin-bottom: 10px;
+    }
+
+    button {
+        width: 100%;
+    }
+
+    .temp-box {
+        font-size: 28px;
+    }
+
+    #icon {
+        font-size: 30px;
+    }
+
+    #cityName {
+        font-size: 20px;
+    }
+
+    #aqi {
+        font-size: 16px;
+    }
+}
+</style>
+</head>
+
+<body>
+
+<div class="container">
+    <h1 id="title">🌦 Weather App</h1>
+
+   <div class="input-box">
+    <input type="text" id="city" placeholder="Enter city">
+    <button onclick="getWeather()">Search</button>
+</div>
+
+    <h2 id="cityName"></h2>
+
+    <div class="temp-box">
+        <span id="icon"></span>
+        <span id="temp"></span>
+    </div>
+
+    <p id="desc"></p>
+    <p id="aqi"></p>
+</div>
+
+<script>
+
+async function getWeather() {
+
+    let city = document.getElementById("city").value;
+    let apiKey = "f51434d28786c0f1fe3de3b588309b89"; // 🔥 এখানে key বসাও
+
+    // 🔥 Weather API
+    let url = `https://api.openweathermap.org/data/2.5/weather?q=${city}&appid=${apiKey}&units=metric`;
+
+    let res = await fetch(url);
+    let data = await res.json();
+
+    if (data.cod != 200) {
+        alert("City not found ❌");
+        return;
+    }
+
+    // 🔥 Weather show
+    document.getElementById("cityName").innerText = data.name;
+    document.getElementById("temp").innerText = data.main.temp + "°C";
+    document.getElementById("desc").innerText = data.weather[0].main;
+
+    // 🔥 Emoji icon
+    let weather = data.weather[0].main;
+    let icon = "🌤️";
+
+    if (weather === "Clear") icon = "☀️";
+    else if (weather === "Rain") icon = "🌧️";
+    else if (weather === "Clouds") icon = "☁️";
+
+    document.getElementById("icon").innerText = icon;
+
+    // 🔥 lat lon
+    let lat = data.coord.lat;
+    let lon = data.coord.lon;
+
+    // 🔥 AQI API
+    let aqiUrl = `https://api.openweathermap.org/data/2.5/air_pollution?lat=${lat}&lon=${lon}&appid=${apiKey}`;
+
+    let res2 = await fetch(aqiUrl);
+    let aqiData = await res2.json();
+
+    let aqi = aqiData.list[0].main.aqi;
+
+    // 🔥 AQI show
+    let aqiText = "";
+let color = "";
+
+if (aqi == 1) {
+    aqiText = "Good 🟢";
+    color = "lightgreen";
+}
+else if (aqi == 2) {
+    aqiText = "Fair 🟡";
+    color = "yellow";
+}
+else if (aqi == 3) {
+    aqiText = "Moderate 🟠";
+    color = "orange";
+}
+else if (aqi == 4) {
+    aqiText = "Poor 🔴";
+    color = "red";
+}
+else {
+    aqiText = "Very Poor ⚫";
+    color = "black";
+}
+
+let aqiElement = document.getElementById("aqi");
+aqiElement.innerText = "AQI: " + aqiText;
+aqiElement.style.color = color;
+}
+
+</script>
+
+</body>
+</html>
